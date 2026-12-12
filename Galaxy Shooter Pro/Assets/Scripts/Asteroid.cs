@@ -4,7 +4,8 @@ using UnityEngine;
 
 public class Asteroid : MonoBehaviour
 
-{   [SerializeField]
+{
+    [SerializeField]
     private float _rotationSpeed = 3.0f;
     [SerializeField]
     private GameObject _explosionPrefab;
@@ -13,7 +14,7 @@ public class Asteroid : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        _spawnManager = FindObjectOfType<SpawnManager>();
+        _spawnManager = FindAnyObjectByType<SpawnManager>();
     }
 
     // Update is called once per frame

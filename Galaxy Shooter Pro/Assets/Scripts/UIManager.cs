@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine. UI;
+using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
@@ -23,8 +23,9 @@ public class UIManager : MonoBehaviour
     {
         _scoreText.text = "Score: " + 0;
         _gameOverText.gameObject.SetActive(false);
-        _gameManager = GameObject.FindObjectOfType<GameManager>();
-    
+        _gameManager = GameObject.FindAnyObjectByType<GameManager>();
+
+
         if (_gameManager == null)
         {
             Debug.LogError("GameManager is null");
@@ -40,14 +41,14 @@ public class UIManager : MonoBehaviour
     {
         _LivesImg.sprite = _liveSprites[currentLives];
 
-         if (currentLives == 0)
-            {
-                GameOverSequence();
-            }
+        if (currentLives == 0)
+        {
+            GameOverSequence();
+        }
     }
 
     void GameOverSequence()
-    {   
+    {
         _gameManager.GameOver();
         _gameOverText.gameObject.SetActive(true);
         _restartText.gameObject.SetActive(true);
@@ -63,7 +64,7 @@ public class UIManager : MonoBehaviour
             _gameOverText.text = "";
             yield return new WaitForSeconds(0.5f);
         }
-        
+
     }
 
 }
