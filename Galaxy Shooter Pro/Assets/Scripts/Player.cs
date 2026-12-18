@@ -18,7 +18,11 @@ public class Player : MonoBehaviour
 
     [SerializeField]
     private bool _isTripleShotActive = false;
+
+    [SerializeField]
     private bool _isSpeedBoostActive = false;
+
+    [SerializeField]
     private bool _isShieldActive = false;
 
     private Coroutine _tripleShotCoroutine;
