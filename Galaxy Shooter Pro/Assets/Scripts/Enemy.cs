@@ -1,5 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
+
 using UnityEngine;
 
 public class Enemy : MonoBehaviour
@@ -7,75 +6,111 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private float _speed = 4.0f;
 
+    [SerializeField]
+    private float _destroyDelay = 2.8f;
+
     private Player _player;
     private Animator _animator;
     private AudioSource _audioSource;
+    private Collider2D _enemyCollider;
 
-    // Start is called before the first frame update
-    void Start()
+    private bool _isDead = false;
+
+    private void Awake()
     {
-        _player = GameObject.Find("Player").GetComponent<Player>();
-        _audioSource = GetComponent<AudioSource>();
-
-        if (_player == null)
-        {
-            Debug.LogError("The Player is NULL.");
-        }
         _animator = GetComponent<Animator>();
-
-        if (_animator == null)
-        {
-            Debug.LogError("The Animator is NULL.");
-        }
+        _audioSource = GetComponent<AudioSource>();
+        _enemyCollider = GetComponent<Collider2D>();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Start()
     {
-        transform.Translate(Vector3.down * _speed * Time.deltaTime);
+        _player = FindAnyObjectByType<Player>();
+    }
 
+    private void Update()
+    {
+        if (_isDead)
+        {
+            return;
+        }
+
+        transform.Translate(
+            Vector3.down * _speed * Time.deltaTime
+        );
+
+        // Preserve the original enemy recycling behavior.
         if (transform.position.y < -5f)
         {
             float randomX = Random.Range(-8f, 8f);
-            transform.position = new Vector3(randomX, 7, 0);
+
+            transform.position =
+                new Vector3(randomX, 7f, 0f);
         }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-       
-        // Player Collision
-        if (other.tag == "Player")
+        // Ignore collisions after death.
+        if (_isDead || other == null || !other.enabled)
         {
-            
-            Player player = other.transform.GetComponent<Player>();
-            
-            if (player != null)
-            {
-                player.Damage();
-            }
-            _animator.SetTrigger("OnEnemyDeath");
-            _speed = 0;
-            _audioSource.Play();
-            Destroy(this.gameObject, 2.8f);
-            _audioSource.Play();
+            return;
         }
 
-        // Laser Collision
-        if (other.tag == "Laser")
+        // Collision with the player.
+        if (other.CompareTag("Player"))
         {
+            Player player = other.GetComponent<Player>();
+
+            if (player != null)
+            {
+                Die();
+                player.Damage();
+            }
+        }
+
+        // Collision with a laser.
+        else if (other.CompareTag("Laser"))
+        {
+            Die();
+
+            other.enabled = false;
             Destroy(other.gameObject);
-            
+
             if (_player != null)
             {
                 _player.AddScore(10);
             }
-
-            _animator.SetTrigger("OnEnemyDeath");
-            _speed = 0;
-            _audioSource.Play();
-            Destroy(GetComponent<Collider2D>());
-            Destroy(this.gameObject, 2.8f);
         }
+    }
+
+    private void Die()
+    {
+        if (_isDead)
+        {
+            return;
+        }
+
+        _isDead = true;
+
+        // Prevent further collisions immediately.
+        if (_enemyCollider != null)
+        {
+            _enemyCollider.enabled = false;
+        }
+
+        // Play the destruction animation.
+        if (_animator != null)
+        {
+            _animator.SetTrigger("OnEnemyDeath");
+        }
+
+        // Play the explosion sound once.
+        if (_audioSource != null)
+        {
+            _audioSource.Play();
+        }
+
+        Destroy(gameObject, _destroyDelay);
     }
 }

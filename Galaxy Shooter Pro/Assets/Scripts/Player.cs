@@ -155,10 +155,12 @@ public class Player : MonoBehaviour
 
     public void Damage()
     {
-        // if shield is active
-        // do nothing....
-        // deactivate the shield
-        //return;
+
+        if (__lives <= 0)
+        {
+            return;
+        }
+
         if (_isShieldActive == true)
         {
             _isShieldActive = false;
@@ -241,9 +243,16 @@ public class Player : MonoBehaviour
         _shieldVisualizer.SetActive(true);
     }
 
+
     public void AddScore(int points)
     {
+        if (__lives <= 0)
+        {
+            return;
+        }
+
         _score += points;
         _uiManager.UpdateScore(_score);
     }
+
 }
