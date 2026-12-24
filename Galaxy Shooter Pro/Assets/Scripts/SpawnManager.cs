@@ -1,52 +1,117 @@
+
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class SpawnManager : MonoBehaviour
 {
+    [Header("Spawn References")]
     [SerializeField]
     private GameObject _enemyPrefab;
+
     [SerializeField]
     private GameObject _enemyContainer;
+
     [SerializeField]
     private GameObject[] powerups;
 
+    [Header("Spawn Settings")]
+    [SerializeField, Min(0.1f)]
+    private float _enemySpawnInterval = 2.5f;
+
+    [SerializeField]
+    private float _initialSpawnDelay = 3.0f;
+
+    private bool _hasStartedSpawning = false;
     private bool _stopSpawning = false;
 
     public void StartSpawning()
     {
+        // Prevent duplicate spawning routines.
+        if (_hasStartedSpawning || _stopSpawning)
+        {
+            return;
+        }
+
+        _hasStartedSpawning = true;
+
         StartCoroutine(SpawnEnemyRoutine());
         StartCoroutine(SpawnPowerupRoutine());
     }
 
-    IEnumerator SpawnEnemyRoutine() 
+    private IEnumerator SpawnEnemyRoutine()
     {
-        yield return new WaitForSeconds(3.0f);
-
-        while (_stopSpawning == false)
+        if (_enemyPrefab == null ||
+            _enemyContainer == null)
         {
-            Vector3 posToSpawn = new Vector3(Random.Range(-8f, 8f), 7, 0);
-            GameObject newEnemy = Instantiate(_enemyPrefab, posToSpawn, Quaternion.identity);
-            newEnemy.transform.parent = _enemyContainer.transform;
-            yield return new WaitForSeconds(5.0f);
+            Debug.LogError("Enemy spawn references are missing.");
+            yield break;
+        }
+
+        yield return new WaitForSeconds(_initialSpawnDelay);
+
+        while (!_stopSpawning)
+        {
+            Vector3 spawnPosition = new Vector3(
+                Random.Range(-8f, 8f),
+                7f,
+                0f
+            );
+
+            Instantiate(
+                _enemyPrefab,
+                spawnPosition,
+                Quaternion.identity,
+                _enemyContainer.transform
+            );
+
+            yield return new WaitForSeconds(
+                _enemySpawnInterval
+            );
         }
     }
-    IEnumerator SpawnPowerupRoutine()
+
+    private IEnumerator SpawnPowerupRoutine()
     {
-        yield return new WaitForSeconds(3.0f);
-        
-        while (_stopSpawning == false)
+        if (powerups == null || powerups.Length == 0)
         {
-            Vector3 posToSpawn = new Vector3(Random.Range(-8f, 8f), 7, 0);
-            int randomPowerUp = Random.Range(0,3);
-            Instantiate(powerups[randomPowerUp], posToSpawn, Quaternion.identity);
-            yield return new WaitForSeconds(Random.Range(3, 8));
+            Debug.LogWarning("No power-ups assigned.");
+            yield break;
+        }
+
+        yield return new WaitForSeconds(_initialSpawnDelay);
+
+        while (!_stopSpawning)
+        {
+            Vector3 spawnPosition = new Vector3(
+                Random.Range(-8f, 8f),
+                7f,
+                0f
+            );
+
+            int randomPowerup = Random.Range(
+                0,
+                powerups.Length
+            );
+
+            if (powerups[randomPowerup] != null)
+            {
+                Instantiate(
+                    powerups[randomPowerup],
+                    spawnPosition,
+                    Quaternion.identity
+                );
+            }
+
+            yield return new WaitForSeconds(
+                Random.Range(3, 8)
+            );
         }
     }
 
     public void OnPlayerDeath()
     {
         _stopSpawning = true;
-    }
 
+        StopAllCoroutines();
+    }
 }

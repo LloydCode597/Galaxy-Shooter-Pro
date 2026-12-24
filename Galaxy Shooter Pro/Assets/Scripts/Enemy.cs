@@ -9,6 +9,10 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private float _destroyDelay = 2.8f;
 
+    [SerializeField]
+    private float _despawnY = -7f;
+
+
     private Player _player;
     private Animator _animator;
     private AudioSource _audioSource;
@@ -40,12 +44,10 @@ public class Enemy : MonoBehaviour
         );
 
         // Preserve the original enemy recycling behavior.
-        if (transform.position.y < -5f)
+        // Remove enemies that leave the play area.
+        if (transform.position.y < _despawnY)
         {
-            float randomX = Random.Range(-8f, 8f);
-
-            transform.position =
-                new Vector3(randomX, 7f, 0f);
+            Destroy(gameObject);
         }
     }
 
