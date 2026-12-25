@@ -49,25 +49,24 @@ public class SpawnManager : MonoBehaviour
 
         yield return new WaitForSeconds(_initialSpawnDelay);
 
+
         while (!_stopSpawning)
         {
-            Vector3 spawnPosition = new Vector3(
-                Random.Range(-8f, 8f),
-                7f,
-                0f
-            );
-
-            Instantiate(
-                _enemyPrefab,
-                spawnPosition,
-                Quaternion.identity,
-                _enemyContainer.transform
-            );
+            if (TryGetSpawnPosition(out Vector3 spawnPosition))
+            {
+                Instantiate(
+                    _enemyPrefab,
+                    spawnPosition,
+                    Quaternion.identity,
+                    _enemyContainer.transform
+                );
+            }
 
             yield return new WaitForSeconds(
                 _enemySpawnInterval
             );
         }
+
     }
 
     private IEnumerator SpawnPowerupRoutine()
@@ -80,32 +79,31 @@ public class SpawnManager : MonoBehaviour
 
         yield return new WaitForSeconds(_initialSpawnDelay);
 
+
         while (!_stopSpawning)
         {
-            Vector3 spawnPosition = new Vector3(
-                Random.Range(-8f, 8f),
-                7f,
-                0f
-            );
-
-            int randomPowerup = Random.Range(
-                0,
-                powerups.Length
-            );
-
-            if (powerups[randomPowerup] != null)
+            if (TryGetSpawnPosition(out Vector3 spawnPosition))
             {
-                Instantiate(
-                    powerups[randomPowerup],
-                    spawnPosition,
-                    Quaternion.identity
+                int randomPowerup = Random.Range(
+                    0,
+                    powerups.Length
                 );
+
+                if (powerups[randomPowerup] != null)
+                {
+                    Instantiate(
+                        powerups[randomPowerup],
+                        spawnPosition,
+                        Quaternion.identity
+                    );
+                }
             }
 
             yield return new WaitForSeconds(
                 Random.Range(3, 8)
             );
         }
+
     }
 
     public void OnPlayerDeath()
@@ -114,4 +112,32 @@ public class SpawnManager : MonoBehaviour
 
         StopAllCoroutines();
     }
+
+
+    private bool TryGetSpawnPosition(out Vector3 position)
+    {
+        if (!PlayAreaBounds.TryGetBounds(out Rect bounds))
+        {
+            position = default;
+            return false;
+        }
+
+        float minX = Mathf.Lerp(
+            bounds.xMin, bounds.xMax, 0.125f
+        );
+
+        float maxX = Mathf.Lerp(
+            bounds.xMin, bounds.xMax, 0.875f
+        );
+
+        float spawnX = Random.Range(minX, maxX);
+
+        float spawnY = bounds.yMax +
+            PlayAreaBounds.OffscreenMargin;
+
+        position = new Vector3(spawnX, spawnY, 0f);
+
+        return true;
+    }
+
 }

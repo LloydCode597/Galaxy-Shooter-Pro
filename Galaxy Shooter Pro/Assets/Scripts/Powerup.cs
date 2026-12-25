@@ -12,15 +12,25 @@ public class Powerup : MonoBehaviour
     private AudioClip _clip;
 
     // Update is called once per frame
-    void Update()
-    {
-        transform.Translate(Vector3.down * _speed * Time.deltaTime);
 
-        if (transform.position.y < -4.5f)
+    private void Update()
+    {
+        transform.Translate(
+            Vector3.down * _speed * Time.deltaTime
+        );
+
+        if (PlayAreaBounds.TryGetBounds(out Rect bounds))
         {
-            Destroy(this.gameObject);
-        }    
+            float despawnY = bounds.yMin -
+                PlayAreaBounds.OffscreenMargin;
+
+            if (transform.position.y < despawnY)
+            {
+                Destroy(gameObject);
+            }
+        }
     }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.tag == "Player")
@@ -28,8 +38,8 @@ public class Powerup : MonoBehaviour
             Player player = other.transform.GetComponent<Player>();
 
             AudioSource.PlayClipAtPoint(_clip, transform.position);
-            
-            if (player!= null)
+
+            if (player != null)
             {
                 switch (powerupID)
                 {
@@ -49,7 +59,7 @@ public class Powerup : MonoBehaviour
                         Debug.Log("Default Values");
                         break;
                 }
-                
+
             }
 
             Destroy(this.gameObject);

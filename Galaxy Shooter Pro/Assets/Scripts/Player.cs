@@ -6,6 +6,10 @@ public class Player : MonoBehaviour
 {
     [SerializeField]
     private float _speed = 3.5f;
+
+    [SerializeField, Min(0f)]
+    private float _horizontalPadding = 1f;
+
     private float _speedMultiplier = 2;
     [SerializeField]
     private GameObject _laserPrefab;
@@ -88,49 +92,66 @@ public class Player : MonoBehaviour
 
     }
 
-    void CalculateMovement()
+
+    private void CalculateMovement()
     {
-        // Horizontal and Vertical Movement is calculated 
+        if (!PlayAreaBounds.TryGetBounds(out Rect bounds))
+        {
+            return;
+        }
 
         float horizontalInput = Input.GetAxis("Horizontal");
         float verticalInput = Input.GetAxis("Vertical");
 
-        // Calculate movement speed without modifying base speed.
-        float currentSpeed = _speed;
+        // Preserve the corrected speed boost logic.
+        float currentSpeed = _isSpeedBoostActive
+            ? _speed * _speedMultiplier
+            : _speed;
 
-        if (_isSpeedBoostActive)
-        {
-            currentSpeed = _speed * _speedMultiplier;
-        }
+        transform.Translate(
+            Vector3.right * horizontalInput *
+            currentSpeed * Time.deltaTime
+        );
 
-        transform.Translate(Vector3.right * horizontalInput
-            * currentSpeed * Time.deltaTime);
+        transform.Translate(
+            Vector3.up * verticalInput *
+            currentSpeed * Time.deltaTime
+        );
 
-        transform.Translate(Vector3.up * verticalInput
-            * currentSpeed * Time.deltaTime);
+        Vector3 position = transform.position;
 
+        // Calculate horizontal boundaries.
+        float padding = Mathf.Min(
+            _horizontalPadding,
+            bounds.width * 0.25f
+        );
 
-        // Horizontal Bounds 
+        float leftBoundary = bounds.xMin + padding;
+        float rightBoundary = bounds.xMax - padding;
 
-        if (transform.position.y >= 0)
-        {
-            transform.position = new Vector3(transform.position.x, 0, 0);
-        }
-        else if (transform.position.y <= -3.8f)
-        {
-            transform.position = new Vector3(transform.position.x, -3.8f, 0);
-        }
+        // Preserve horizontal screen wrapping.
+        position.x = Mathf.Clamp(
+        position.x,
+        leftBoundary,
+        rightBoundary
+);
 
-        // Vertical Bounds
+        // Preserve the original lower-screen movement area.
+        float bottomBoundary = Mathf.Lerp(
+            bounds.yMin,
+            bounds.yMax,
+            0.22f
+        );
 
-        if (transform.position.x > 11.3f)
-        {
-            transform.position = new Vector3(-11.3f, transform.position.y, 0);
-        }
-        else if (transform.position.x <= -11.3f)
-        {
-            transform.position = new Vector3(11.3f, transform.position.y, 0);
-        }
+        float topBoundary = bounds.center.y;
+
+        position.y = Mathf.Clamp(
+            position.y,
+            bottomBoundary,
+            topBoundary
+        );
+
+        transform.position = position;
     }
 
     void FireLaser()

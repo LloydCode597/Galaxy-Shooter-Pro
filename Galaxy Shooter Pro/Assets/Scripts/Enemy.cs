@@ -9,8 +9,6 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private float _destroyDelay = 2.8f;
 
-    [SerializeField]
-    private float _despawnY = -7f;
 
 
     private Player _player;
@@ -32,6 +30,7 @@ public class Enemy : MonoBehaviour
         _player = FindAnyObjectByType<Player>();
     }
 
+
     private void Update()
     {
         if (_isDead)
@@ -43,13 +42,18 @@ public class Enemy : MonoBehaviour
             Vector3.down * _speed * Time.deltaTime
         );
 
-        // Preserve the original enemy recycling behavior.
-        // Remove enemies that leave the play area.
-        if (transform.position.y < _despawnY)
+        if (PlayAreaBounds.TryGetBounds(out Rect bounds))
         {
-            Destroy(gameObject);
+            float despawnY = bounds.yMin -
+                PlayAreaBounds.OffscreenMargin;
+
+            if (transform.position.y < despawnY)
+            {
+                Destroy(gameObject);
+            }
         }
     }
+
 
     private void OnTriggerEnter2D(Collider2D other)
     {
