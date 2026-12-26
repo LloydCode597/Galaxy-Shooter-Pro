@@ -85,7 +85,7 @@ public class Player : MonoBehaviour
         CalculateMovement();
 
 
-        if (Input.GetKeyDown(KeyCode.Space) && Time.time > _laserfire)
+        if (Input.GetKey(KeyCode.Space) && Time.time >= _laserfire)
         {
             FireLaser();
         }
@@ -108,15 +108,15 @@ public class Player : MonoBehaviour
             ? _speed * _speedMultiplier
             : _speed;
 
-        transform.Translate(
-            Vector3.right * horizontalInput *
-            currentSpeed * Time.deltaTime
+        Vector3 direction = new Vector3(
+            horizontalInput,
+            verticalInput,
+            0f
         );
 
-        transform.Translate(
-            Vector3.up * verticalInput *
-            currentSpeed * Time.deltaTime
-        );
+        direction = Vector3.ClampMagnitude(direction, 1f);
+
+        transform.Translate(direction * currentSpeed * Time.deltaTime);
 
         Vector3 position = transform.position;
 
